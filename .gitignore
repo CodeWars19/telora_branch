@@ -1,0 +1,50 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# SSL certificates (for local development)
+*.pem
+*.key
+*.crt
+localhost+*
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# Google Cloud Service Account Keys
+# NEVER commit these files - they give full access to your Google Cloud account!
+google-credentials.json
+service-account-key.json
+*-service-account*.json
+*-credentials*.json
+*.json
+!package.json
+!package-lock.json
+!tsconfig.json
+!tailwind.config.js
+!postcss.config.js
+!vite.config.js
+!eslint.config.js
