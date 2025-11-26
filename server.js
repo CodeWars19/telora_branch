@@ -58,12 +58,14 @@ const credentialsPath = process.env.GOOGLE_APPLICATION_CREDENTIALS ||
 
 if (fs.existsSync(credentialsPath)) {
   try {
+    // Use credentialsPath - Google Cloud SDK handles both absolute and relative paths
     speechClient = new SpeechClient({
-      keyFilename: './google-credentials.json' // Points to the file you downloaded
+      keyFilename: credentialsPath
     });
-    console.log('✅ Using Service Account Key: google-credentials.json');
+    console.log(`✅ Using Service Account Key: ${credentialsPath}`);
   } catch (error) {
     console.error('❌ Error loading Service Account Key:', error.message);
+    console.error('   Please check that the file exists and is valid JSON.');
   }
 } else if (GOOGLE_SPEECH_API_KEY) {
   // Fallback to API key (less secure, for testing only)
@@ -72,10 +74,17 @@ if (fs.existsSync(credentialsPath)) {
   console.warn('   Place google-credentials.json in the project root directory.');
 } else {
   console.warn('⚠️  WARNING: No authentication method found.');
+  console.warn(`   Looking for credentials at: ${credentialsPath}`);
   console.warn('   Option 1 (Recommended): Place google-credentials.json in the project root');
   console.warn('   Option 2: Set GOOGLE_APPLICATION_CREDENTIALS=/path/to/google-credentials.json');
   console.warn('   Option 3 (Testing only): Set GOOGLE_SPEECH_API_KEY=your_api_key');
   console.warn('   Speech recognition will not work without authentication.');
+  console.warn('');
+  console.warn('   Quick setup:');
+  console.warn('   1. Go to Google Cloud Console');
+  console.warn('   2. Create a Service Account with "Cloud Speech Client" role');
+  console.warn('   3. Download the JSON key file');
+  console.warn(`   4. Save it as "google-credentials.json" in: ${__dirname}`);
 }
 
 // Store active streams per socket
@@ -221,11 +230,15 @@ httpServer.listen(PORT, () => {
   console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
   console.log(`📍 Server: http://localhost:${PORT}`);
   if (speechClient) {
-    console.log(`🔐 Auth: ✅ Service Account Key (google-credentials.json)`);
+    const keyPath = credentialsPath === path.join(__dirname, 'google-credentials.json') 
+      ? 'google-credentials.json' 
+      : credentialsPath;
+    console.log(`🔐 Auth: ✅ Service Account Key (${keyPath})`);
   } else if (useApiKey) {
     console.log(`🔑 Auth: ⚠️  API Key (less secure, testing only)`);
   } else {
     console.log(`🔐 Auth: ❌ Not configured`);
+    console.log(`   📁 Expected location: ${credentialsPath}`);
   }
   console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n');
 });
